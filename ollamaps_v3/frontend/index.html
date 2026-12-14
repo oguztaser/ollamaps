@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ollamaps</title>
+  <link rel="icon" type="image/jpeg" href="assets/img/logo.jpg" />
+  <link rel="stylesheet" href="assets/css/design-system.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/tabs.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-mark">
+          <img id="brand-logo" src="assets/img/logo.jpg" alt="Ollamaps" class="brand-logo" />
+          <span>Ollamaps</span>
+        </div>
+        <button id="sidebar-toggle" class="icon-btn" title="Toggle sidebar"></button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <button class="nav-item" data-tab="apps">
+          <span class="nav-icon" data-icon="layout-grid"></span>
+          <span>Apps</span>
+        </button>
+        <button class="nav-item active" data-tab="chat">
+          <span class="nav-icon" data-icon="message-square"></span>
+          <span>Chat</span>
+        </button>
+        <button class="nav-item" data-tab="video">
+          <span class="nav-icon" data-icon="video"></span>
+          <span>Video Studio</span>
+        </button>
+        <button class="nav-item" data-tab="3d">
+          <span class="nav-icon" data-icon="box"></span>
+          <span>3D Model Studio</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon" data-icon="settings"></span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div id="sidebar-history" class="sidebar-history">
+        <div class="sidebar-history-header">
+          <span class="sidebar-section-label">Conversations</span>
+          <button id="new-chat-btn" class="icon-btn" title="New conversation"></button>
+        </div>
+        <div id="conversation-list" class="history-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-line">
+          <span id="ollama-status-dot" class="status-dot"></span>
+          <span id="ollama-status-text" class="sidebar-footer-text">Checking Ollama...</span>
+        </div>
+        <div id="sidebar-hw-text" class="sidebar-footer-text muted-hint">Hardware: loading...</div>
+      </div>
+    </aside>
+
+    <main id="main-canvas" class="main-canvas">
+      <!-- Dynamic tab views render here -->
+    </main>
+  </div>
+
+  <!-- Shared Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modal-panel" class="modal-panel">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn" title="Close"></button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <div id="hf-floating-progress" class="floating-dl-card" style="display:none;" role="status" aria-live="polite">
+    <div class="floating-dl-header">
+      <span class="floating-dl-title">Model yükleniyor</span>
+      <button id="fdl-cancel-btn" class="icon-btn" title="İptal"></button>
+    </div>
+    <div class="floating-dl-row">
+      <span id="fdl-pct" class="mono floating-dl-pct">0%</span>
+      <div class="progress-track" style="flex:1;min-width:90px;">
+        <div id="fdl-bar" class="progress-fill" style="width:0%;"></div>
+      </div>
+      <span id="fdl-model" class="mono floating-dl-model"></span>
+    </div>
+    <div class="floating-dl-meta">
+      <span id="fdl-net-speed">İnternet hızı: —</span>
+      <span id="fdl-dl-speed">Yüklenme hızı: —</span>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/navigation.js"></script>
+  <script src="assets/js/model_hub.js"></script>
+  <script src="assets/js/apps.js"></script>
+  <script src="assets/js/image_studio.js"></script>
+  <script src="assets/js/chat.js"></script>
+  <script src="assets/js/video_studio.js"></script>
+  <script src="assets/js/model3d_studio.js"></script>
+  <script src="assets/js/settings.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

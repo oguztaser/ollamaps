@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ollamaps — Welcome & Interactive Guide</title>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #ffffff;
+      --bg-sidebar: #f9f9fa;
+      --bg-surface: #f4f4f5;
+      --bg-hover: #efeff1;
+      --bg-active: #ececef;
+      --border-subtle: #e4e4e7;
+      --border-strong: #d4d4d8;
+
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --text-placeholder: #a1a1aa;
+
+      --accent-primary: #18181b;
+      --accent-primary-hover: #27272a;
+      --accent-text: #ffffff;
+
+      --status-success: #16a34a;
+      --status-success-bg: #f0fdf4;
+      --status-warning: #d97706;
+      --status-warning-bg: #fffbeb;
+      --status-danger: #dc2626;
+      --status-danger-bg: #fef2f2;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --radius-pill: 9999px;
+
+      --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+      --sidebar-width: 228px;
+      --transition-fast: 140ms ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; }
+    code, pre, .mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+
+    /* App Shell (exact layout.css) */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      background: var(--bg-canvas);
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 10px;
+      transition: width 160ms ease, min-width 160ms ease, padding 160ms ease;
+      user-select: none;
+    }
+
+    .sidebar.collapsed {
+      width: 58px;
+      min-width: 58px;
+      padding: 12px 8px;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 10px 4px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed .brand-mark span,
+    .sidebar.collapsed .nav-item span:not(.nav-icon),
+    .sidebar.collapsed .sidebar-history,
+    .sidebar.collapsed .sidebar-footer-text {
+      display: none;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-item.active { background: var(--bg-active); color: var(--text-primary); font-weight: 600; }
+    .nav-icon { display: inline-flex; align-items: center; flex-shrink: 0; }
+
+    .sidebar-history {
+      flex: 1;
+      min-height: 0;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 6px 6px;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: background var(--transition-fast);
+    }
+    .history-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .history-item.active { background: var(--bg-active); color: var(--text-primary); font-weight: 500; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 10px 6px 2px 6px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-line { display: flex; align-items: center; gap: 7px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-success); flex-shrink: 0; }
+
+    /* Main Canvas */
+    .main-canvas {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+      height: 100vh;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      min-height: 54px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .container-narrow {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    /* Components (exact components.css) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-surface); border-color: var(--border-strong); }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--accent-text);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-primary-hover); border-color: var(--accent-primary-hover); }
+
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: var(--radius-sm); }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 2px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .segmented-btn.active {
+      background: #ffffff;
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--text-primary); }
+    .textarea { resize: vertical; min-height: 70px; }
+    input[type="range"] { accent-color: #18181b; cursor: pointer; width: 100%; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .badge.success { background: var(--status-success-bg); color: var(--status-success); border-color: #bbf7d0; }
+    .badge.warning { background: var(--status-warning-bg); color: var(--status-warning); border-color: #fde68a; }
+    .badge.danger { background: var(--status-danger-bg); color: var(--status-danger); border-color: #fecaca; }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .alert {
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .alert.warning { background: var(--status-warning-bg); border-color: #fde68a; color: #92400e; }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--text-primary);
+      transition: width 200ms ease;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 20px 0 10px 0;
+    }
+
+    /* Apps Grid (exact tabs.css) */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 780px) {
+      .apps-grid { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 30; }
+      #mobile-open-sidebar { display: inline-flex !important; }
+      .sidebar.collapsed { width: 0; min-width: 0; padding: 0; border: none; overflow: hidden; }
+    }
+
+    .app-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .app-card:hover { border-color: var(--border-strong); background: #fcfcfd; }
+
+    .app-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .app-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .app-icon-box {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .app-name { font-weight: 600; font-size: 13.5px; }
+    .app-desc { font-size: 12px; color: var(--text-muted); margin: 0; }
+    .app-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+
+    /* Composer (exact tabs.css) */
+    .composer-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 12px 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .composer-input {
+      width: 100%; border: none; background: transparent; resize: none; outline: none;
+      font-size: 14px; line-height: 1.45; min-height: 44px;
+    }
+    .composer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .composer-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Settings-style rows */
+    .setting-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-meta { display: flex; gap: 12px; align-items: flex-start; }
+    .setting-icon { color: var(--text-secondary); margin-top: 2px; flex-shrink: 0; }
+    .setting-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+    .setting-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 700px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px;
+      background: var(--accent-primary); color: var(--accent-text);
+      padding: 8px 14px; border-radius: var(--radius-md);
+      font-size: 12.5px; font-weight: 500;
+      opacity: 0; pointer-events: none; transition: opacity 160ms ease; z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Exact Ollamaps V3 Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-mark">
+          <i data-lucide="sparkles" width="16" height="16"></i>
+          <span>Ollamaps</span>
+        </div>
+        <button id="sidebar-toggle" class="icon-btn" title="Toggle sidebar">
+          <i data-lucide="panel-left" width="16" height="16"></i>
+        </button>
+      </div>
+
+      <!-- Exact 4 Primary App Tabs -->
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <button class="nav-item" data-tab="apps">
+          <span class="nav-icon"><i data-lucide="layout-grid" width="16" height="16"></i></span>
+          <span data-i18n="nav_apps">Apps</span>
+        </button>
+        <button class="nav-item active" data-tab="chat">
+          <span class="nav-icon"><i data-lucide="message-square" width="16" height="16"></i></span>
+          <span data-i18n="nav_chat">Chat</span>
+        </button>
+        <button class="nav-item" data-tab="video">
+          <span class="nav-icon"><i data-lucide="video" width="16" height="16"></i></span>
+          <span data-i18n="nav_video">Video Studio</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon"><i data-lucide="settings" width="16" height="16"></i></span>
+          <span data-i18n="nav_settings">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Guide Sections in Sidebar History Slot -->
+      <div class="sidebar-history">
+        <div class="sidebar-history-header">
+          <span class="sidebar-section-label" data-i18n="sidebar_guide">Welcome Guide</span>
+        </div>
+        <div class="history-list">
+          <button class="history-item active" data-tab="chat" data-sub="overview" data-i18n="sec_overview">Quick Start & Setup</button>
+          <button class="history-item" data-tab="chat" data-sub="simulator" data-i18n="sec_sim">Prompt & Studio Demo</button>
+          <button class="history-item" data-tab="video" data-sub="video" data-i18n="sec_video">Video & VRAM Advisor</button>
+          <button class="history-item" data-tab="settings" data-sub="cli" data-i18n="sec_cli">CLI & Safety Rules</button>
+          <button class="history-item" data-tab="apps" data-sub="apps" data-i18n="sec_apps">14 Apps & SDKs</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-line">
+          <span class="status-dot"></span>
+          <span class="sidebar-footer-text">Ollama Online (v3.0.0)</span>
+        </div>
+        <div class="sidebar-footer-text">VRAM 6 GB | RAM 24 GB</div>
+      </div>
+    </aside>
+
+    <!-- Main Canvas -->
+    <main class="main-canvas">
+      <header class="page-header">
+        <div class="page-title">
+          <button id="mobile-open-sidebar" class="icon-btn" style="display:none;" title="Menu">
+            <i data-lucide="panel-left" width="16" height="16"></i>
+          </button>
+          <span id="header-title">Chat — Welcome Guide</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <!-- Sub-view segmented control matching Chat | Image Studio -->
+          <div id="header-segmented" class="segmented">
+            <button class="segmented-btn active" data-sub="overview" data-i18n="tab_overview">Setup & Overview</button>
+            <button class="segmented-btn" data-sub="simulator" data-i18n="tab_sim">Interactive Studio</button>
+          </div>
+
+          <!-- Language Switcher (EN | TR) -->
+          <div class="segmented" aria-label="Language switcher">
+            <button class="segmented-btn active" data-lang="en">EN</button>
+            <button class="segmented-btn" data-lang="tr">TR</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-scroll">
+        <div class="container-narrow">
+
+          <!-- VIEW 1: SETUP & OVERVIEW -->
+          <section id="view-overview">
+            <div class="card" style="margin-bottom:16px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <span style="font-size:16px; font-weight:600;" data-i18n="hero_title">Welcome to Ollamaps v3.0.0</span>
+                <span class="badge success">PyWebView + CLI</span>
+              </div>
+              <p style="margin:0 0 14px 0; font-size:13px; color:var(--text-secondary);" data-i18n="hero_desc">
+                Local AI desktop platform combining Ollama chat, Hugging Face Diffusers (Image & Video Studio), and 14 developer AI CLI tools. All models and outputs stay on your machine.
+              </p>
+
+              <div class="grid-3">
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px; padding:10px 12px;">
+                  <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;" data-i18n="cmd_1_lbl">1. First-time Setup</div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                    <code class="mono" style="font-size:12px;">setup.bat</code>
+                    <button class="btn btn-sm copy-btn" data-copy="setup.bat" data-i18n="copy">Copy</button>
+                  </div>
+                </div>
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px; padding:10px 12px;">
+                  <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;" data-i18n="cmd_2_lbl">2. Launch Desktop GUI</div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                    <code class="mono" style="font-size:12px;">ollamaps --gui</code>
+                    <button class="btn btn-sm copy-btn" data-copy="ollamaps --gui" data-i18n="copy">Copy</button>
+                  </div>
+                </div>
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px; padding:10px 12px;">
+                  <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;" data-i18n="cmd_3_lbl">3. Terminal Menu</div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                    <code class="mono" style="font-size:12px;">python app.py</code>
+                    <button class="btn btn-sm copy-btn" data-copy="python app.py" data-i18n="copy">Copy</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label" data-i18n="checklist_lbl">Setup Checklist (setup.bat)</div>
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;">
+                <div style="flex:1;">
+                  <div class="progress-track"><div id="checklist-bar" class="progress-fill" style="width:0%;"></div></div>
+                </div>
+                <span id="checklist-pct" class="badge">0%</span>
+                <button id="reset-checklist" class="btn btn-sm" data-i18n="reset">Reset</button>
+              </div>
+              <div id="checklist-items"></div>
+            </div>
+          </section>
+
+          <!-- VIEW 2: INTERACTIVE STUDIO SIMULATOR -->
+          <section id="view-simulator" class="hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                <div>
+                  <div style="font-size:14px; font-weight:600;" data-i18n="sim_title">Chat & Studio Prompt Enhancer</div>
+                  <div style="font-size:12px; color:var(--text-muted);" data-i18n="sim_sub">Test how Ollamaps V3 enhances prompts via qwen2.5:1.5b before Diffusers generation.</div>
+                </div>
+                <div class="segmented">
+                  <button class="segmented-btn active" data-studio="image">Image Studio</button>
+                  <button class="segmented-btn" data-studio="video">Video Studio</button>
+                </div>
+              </div>
+
+              <!-- Exact Composer Box from Ollamaps Chat -->
+              <div class="composer-box">
+                <textarea id="sim-prompt" class="composer-input" rows="2"></textarea>
+                <div class="composer-toolbar">
+                  <div class="composer-left">
+                    <span class="badge" id="sim-model-badge">stabilityai/sdxl-turbo</span>
+                    <button class="btn btn-sm sim-preset" data-preset="rainy night in Istanbul streets with neon reflections" data-preset-tr="yağmurlu bir gece İstanbul sokaklarında neon yansımalar">Istanbul</button>
+                    <button class="btn btn-sm sim-preset" data-preset="minimalist concrete cabin at sunrise in snowy mountains" data-preset-tr="karlı dağlarda gün doğumunda minimalist beton kulübe">Mountain</button>
+                  </div>
+                  <button id="sim-enhance-btn" class="btn btn-primary btn-sm">
+                    <i data-lucide="sparkles" width="13" height="13"></i>
+                    <span data-i18n="enhance_btn">Enhance Prompt</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="sim-enhanced-box" class="alert hidden" style="margin-top:12px; background:var(--status-success-bg); border-color:#bbf7d0; color:#166534;">
+                <i data-lucide="check-circle-2" width="16" height="16" style="flex-shrink:0; margin-top:2px;"></i>
+                <div>
+                  <div style="font-weight:600; margin-bottom:2px;" data-i18n="enhanced_lbl">Enhanced Output (PromptEnhancer):</div>
+                  <div id="sim-enhanced-text"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="section-label" style="margin-top:0;" data-i18n="params_lbl">Active Pipeline Parameters</div>
+                <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
+                  <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);" data-i18n="p_res">Resolution</span><code id="sim-res" class="mono">512x512</code></div>
+                  <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);" data-i18n="p_steps">Steps</span><code id="sim-steps" class="mono">4</code></div>
+                  <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">CPU Offload</span><code id="sim-offload" class="mono">model</code></div>
+                  <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);" data-i18n="p_prec">Precision / VAE</span><code id="sim-prec" class="mono">fp16 + VAE Tiling</code></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="section-label" style="margin-top:0;" data-i18n="cli_eq_lbl">Equivalent CLI Command</div>
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:8px; padding:10px; margin-bottom:10px;">
+                  <code id="sim-cli-cmd" class="mono" style="font-size:12px; word-break:break-all;">ollamaps run stabilityai/sdxl-turbo --advanced</code>
+                </div>
+                <button id="sim-copy-cmd" class="btn btn-sm" data-i18n="copy_cmd">Copy Command</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 3: VIDEO & VRAM ADVISOR -->
+          <section id="view-video" class="hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <div style="font-size:14px; font-weight:600; margin-bottom:4px;" data-i18n="hw_title">Hardware & VRAM Offload Advisor</div>
+              <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 16px 0;" data-i18n="hw_sub">
+                Simulate your GPU VRAM, System RAM, and Free Disk Space to see how HardwareMonitor and StorageManager configure Ollamaps V3.
+              </p>
+
+              <div class="grid-3" style="margin-bottom:16px;">
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px; padding:12px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:6px;">
+                    <span>GPU VRAM</span><span id="hw-vram-val" class="mono">6 GB</span>
+                  </div>
+                  <input id="hw-vram" type="range" min="0" max="24" step="2" value="6" />
+                </div>
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px; padding:12px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:6px;">
+                    <span data-i18n="ram_lbl">System RAM</span><span id="hw-ram-val" class="mono">24 GB</span>
+                  </div>
+                  <input id="hw-ram" type="range" min="8" max="64" step="4" value="24" />
+                </div>
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px; padding:12px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:6px;">
+                    <span data-i18n="disk_lbl">Free Disk</span><span id="hw-disk-val" class="mono">17 GB</span>
+                  </div>
+                  <input id="hw-disk" type="range" min="5" max="100" step="1" value="17" />
+                </div>
+              </div>
+
+              <div id="hw-report" class="grid-2"></div>
+            </div>
+          </section>
+
+          <!-- VIEW 4: SETTINGS, CLI BUILDER & SAFETY -->
+          <section id="view-settings" class="hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <div style="font-size:14px; font-weight:600; margin-bottom:4px;" data-i18n="cli_title">Interactive CLI Command Builder</div>
+              <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 14px 0;" data-i18n="cli_sub">Build any supported ollamaps_v3/main.py command and copy it to your terminal.</p>
+
+              <div class="grid-2" style="margin-bottom:12px;">
+                <div>
+                  <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;" data-i18n="cli_action_lbl">Action</label>
+                  <select id="cli-action" class="select">
+                    <option value="gui">Launch Desktop GUI (--gui)</option>
+                    <option value="chat">Terminal Chat (run)</option>
+                    <option value="image">HF Image Studio (run repo)</option>
+                    <option value="hf">Pull HF GGUF (hf)</option>
+                    <option value="instruct">Edit System Prompt (instruct)</option>
+                    <option value="useless">Quarantine Model (make useless)</option>
+                    <option value="useful">Restore Model (make useful)</option>
+                    <option value="list">List Models (list)</option>
+                    <option value="sdk">SDK / Apps Manager (sdk)</option>
+                  </select>
+                </div>
+                <div id="cli-param-wrap">
+                  <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;" data-i18n="cli_param_lbl">Model / Repo Name</label>
+                  <input id="cli-param" class="input mono" type="text" value="qwen2.5:1.5b" />
+                </div>
+              </div>
+
+              <div id="cli-adv-wrap" class="hidden" style="margin-bottom:12px; font-size:12.5px;">
+                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input id="cli-adv" type="checkbox" checked />
+                  <span data-i18n="cli_adv_lbl">Enable --advanced (Ollama LLM prompt enhancement)</span>
+                </label>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px; padding:10px 12px;">
+                <code id="cli-output" class="mono" style="font-size:13px; font-weight:600;">ollamaps --gui</code>
+                <button id="cli-copy-btn" class="btn btn-primary btn-sm" data-i18n="copy_cmd">Copy Command</button>
+              </div>
+            </div>
+
+            <div class="section-label" data-i18n="paths_lbl">Protected Paths & Safety Rules</div>
+            <div class="card" style="margin-bottom:16px;">
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <i data-lucide="folder-lock" width="17" height="17" class="setting-icon"></i>
+                  <div>
+                    <div class="setting-title" data-i18n="path_1_t">Ollama Models & Manifests</div>
+                    <div class="setting-desc" data-i18n="path_1_d">Existing models are never deleted; both manifests and manifests-v2 are scanned.</div>
+                  </div>
+                </div>
+                <code class="mono" style="font-size:11.5px; color:var(--text-muted);">~/.ollama/models</code>
+              </div>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <i data-lucide="archive" width="17" height="17" class="setting-icon"></i>
+                  <div>
+                    <div class="setting-title" data-i18n="path_2_t">Model Quarantine</div>
+                    <div class="setting-desc" data-i18n="path_2_d">make useless moves manifests safely here without deleting weights.</div>
+                  </div>
+                </div>
+                <code class="mono" style="font-size:11.5px; color:var(--text-muted);">~/.ollamaps/quarantine</code>
+              </div>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <i data-lucide="sliders" width="17" height="17" class="setting-icon"></i>
+                  <div>
+                    <div class="setting-title" data-i18n="path_3_t">Config & Media Outputs</div>
+                    <div class="setting-desc" data-i18n="path_3_d">Persistent settings, generated images, and generated videos.</div>
+                  </div>
+                </div>
+                <code class="mono" style="font-size:11.5px; color:var(--text-muted);">~/.ollamaps/settings.json</code>
+              </div>
+            </div>
+
+            <div class="section-label" data-i18n="faq_lbl">Troubleshooting & FAQ</div>
+            <div id="faq-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </section>
+
+          <!-- VIEW 5: 14 APPS -->
+          <section id="view-apps" class="hidden">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <div class="segmented" id="app-filters">
+                <button class="segmented-btn active" data-cat="All">All (14)</button>
+                <button class="segmented-btn" data-cat="Agent CLI">Agent CLI</button>
+                <button class="segmented-btn" data-cat="Desktop App">Desktop App</button>
+                <button class="segmented-btn" data-cat="System">System</button>
+              </div>
+              <input id="app-search" class="input" style="max-width:220px;" type="text" placeholder="Search apps..." />
+            </div>
+            <div id="apps-grid" class="apps-grid"></div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const I18N = {
+      en: {
+        nav_apps: "Apps", nav_chat: "Chat", nav_video: "Video Studio", nav_settings: "Settings",
+        sidebar_guide: "Welcome Guide", sec_overview: "Quick Start & Setup", sec_sim: "Prompt & Studio Demo",
+        sec_video: "Video & VRAM Advisor", sec_cli: "CLI & Safety Rules", sec_apps: "14 Apps & SDKs",
+        tab_overview: "Setup & Overview", tab_sim: "Interactive Studio",
+        hero_title: "Welcome to Ollamaps v3.0.0",
+        hero_desc: "Local AI desktop platform combining Ollama chat, Hugging Face Diffusers (Image & Video Studio), and 14 developer AI CLI tools. All models and outputs stay on your machine.",
+        cmd_1_lbl: "1. First-time Setup", cmd_2_lbl: "2. Launch Desktop GUI", cmd_3_lbl: "3. Terminal Menu",
+        copy: "Copy", reset: "Reset", checklist_lbl: "Setup Checklist (setup.bat)",
+        sim_title: "Chat & Studio Prompt Enhancer",
+        sim_sub: "Test how Ollamaps V3 enhances prompts via qwen2.5:1.5b before Diffusers generation.",
+        enhance_btn: "Enhance Prompt", enhanced_lbl: "Enhanced Output (PromptEnhancer):",
+        params_lbl: "Active Pipeline Parameters", p_res: "Resolution", p_steps: "Steps", p_prec: "Precision / VAE",
+        cli_eq_lbl: "Equivalent CLI Command", copy_cmd: "Copy Command",
+        hw_title: "Hardware & VRAM Offload Advisor",
+        hw_sub: "Simulate your GPU VRAM, System RAM, and Free Disk Space to see how HardwareMonitor and StorageManager configure Ollamaps V3.",
+        ram_lbl: "System RAM", disk_lbl: "Free Disk",
+        cli_title: "Interactive CLI Command Builder",
+        cli_sub: "Build any supported ollamaps_v3/main.py command and copy it to your terminal.",
+        cli_action_lbl: "Action", cli_param_lbl: "Model / Repo Name",
+        cli_adv_lbl: "Enable --advanced (Ollama LLM prompt enhancement)",
+        paths_lbl: "Protected Paths & Safety Rules",
+        path_1_t: "Ollama Models & Manifests", path_1_d: "Existing models are never deleted; both manifests and manifests-v2 are scanned.",
+        path_2_t: "Model Quarantine", path_2_d: "make useless moves manifests safely here without deleting weights.",
+        path_3_t: "Config & Media Outputs", path_3_d: "Persistent settings, generated images, and generated videos.",
+        faq_lbl: "Troubleshooting & FAQ", search_ph: "Search apps..."
+      },
+      tr: {
+        nav_apps: "Uygulamalar", nav_chat: "Sohbet", nav_video: "Video Stüdyo", nav_settings: "Ayarlar",
+        sidebar_guide: "Karşılama Kılavuzu", sec_overview: "Hızlı Başlangıç & Kurulum", sec_sim: "Prompt & Stüdyo Demoları",
+        sec_video: "Video & VRAM Danışmanı", sec_cli: "CLI & Güvenlik Kuralları", sec_apps: "14 Uygulama & SDK",
+        tab_overview: "Kurulum & Özet", tab_sim: "Etkileşimli Stüdyo",
+        hero_title: "Ollamaps v3.0.0'a Hoş Geldiniz",
+        hero_desc: "Ollama sohbetini, Hugging Face Diffusers (Görsel & Video Stüdyosu) ve 14 geliştirici AI CLI aracını birleştiren yerel masaüstü platformu. Tüm modeller ve çıktılar cihazınızda kalır.",
+        cmd_1_lbl: "1. İlk Kurulum", cmd_2_lbl: "2. Masaüstü Arayüzü", cmd_3_lbl: "3. Terminal Menüsü",
+        copy: "Kopyala", reset: "Sıfırla", checklist_lbl: "Kurulum Kontrol Listesi (setup.bat)",
+        sim_title: "Sohbet & Stüdyo Prompt Geliştirici",
+        sim_sub: "Ollamaps V3'ün Diffusers üretimi öncesinde qwen2.5:1.5b ile promptları nasıl zenginleştirdiğini deneyin.",
+        enhance_btn: "Promptu Geliştir", enhanced_lbl: "Geliştirilmiş Çıktı (PromptEnhancer):",
+        params_lbl: "Aktif Pipeline Parametreleri", p_res: "Çözünürlük", p_steps: "Adım", p_prec: "Hassasiyet / VAE",
+        cli_eq_lbl: "Eşdeğer Terminal Komutu", copy_cmd: "Komutu Kopyala",
+        hw_title: "Donanım & VRAM Offload Danışmanı",
+        hw_sub: "HardwareMonitor ve StorageManager'ın sisteminize göre hangi güvenli ayarları seçtiğini simüle edin.",
+        ram_lbl: "Sistem RAM", disk_lbl: "Boş Disk",
+        cli_title: "Etkileşimli CLI Komut Oluşturucu",
+        cli_sub: "ollamaps_v3/main.py tarafından desteklenen tüm komutları oluşturup kopyalayın.",
+        cli_action_lbl: "İşlem", cli_param_lbl: "Model / Repo Adı",
+        cli_adv_lbl: "--advanced modunu aç (Ollama LLM prompt geliştirme)",
+        paths_lbl: "Korunan Yollar & Güvenlik Kuralları",
+        path_1_t: "Ollama Modelleri & Manifestler", path_1_d: "Mevcut modeller asla silinmez; hem manifests hem manifests-v2 taranır.",
+        path_2_t: "Model Karantinası", path_2_d: "make useless komutu ağırlıkları silmeden manifesti güvenle buraya taşır.",
+        path_3_t: "Ayarlar & Medya Çıktıları", path_3_d: "Kalıcı yapılandırma, üretilen görseller ve videolar.",
+        faq_lbl: "Sorun Giderme & SSS", search_ph: "Uygulama ara..."
+      }
+    };
+
+    const CHECKLIST = [
+      { id: "py", en: "[1/4] Python >= 3.10 & .venv", tr: "[1/4] Python >= 3.10 & .venv", d_en: "Detects system Python and creates an isolated project .venv.", d_tr: "Sistemdeki Python'u doğrular ve proje içinde izole .venv oluşturur." },
+      { id: "deps", en: "[2/4] Install requirements.txt", tr: "[2/4] Bağımlılıkların Kurulumu", d_en: "Quietly installs pywebview, psutil, pillow, and beautifulsoup4.", d_tr: "pywebview, psutil, pillow ve beautifulsoup4 paketlerini sessizce kurar." },
+      { id: "ollama", en: "[3/4] Verify Ollama & Service", tr: "[3/4] Ollama & Servis Kontrolü", d_en: "Checks ollama binary (never auto-installs) and starts local server.", d_tr: "Ollama varlığını kontrol eder (otomatik kurmaz) ve servisi başlatır." },
+      { id: "model", en: "[4/4] Default Model (qwen2.5:1.5b)", tr: "[4/4] Varsayılan Model (qwen2.5:1.5b)", d_en: "Pulls qwen2.5:1.5b if missing without touching existing models.", d_tr: "Eksikse qwen2.5:1.5b indirir; mevcut modellere dokunmaz." }
+    ];
+
+    const APPS = [
+      { name: "Claude Code", cat: "Agent CLI", en: "Anthropic's agentic coding CLI for repository editing and terminal tasks.", tr: "Anthropic'in depo düzenleme ve terminal görevleri için ajantik kodlama CLI'ı.", install: "npm install -g @anthropic-ai/claude-code", launch: "claude" },
+      { name: "Codex CLI", cat: "Agent CLI", en: "OpenAI's local terminal coding agent CLI.", tr: "OpenAI'ın yerel terminal kodlama ajanı CLI'ı.", install: "npm install -g @openai/codex", launch: "codex" },
+      { name: "OpenClaw", cat: "Agent CLI", en: "Open-source autonomous personal AI assistant and daemon CLI.", tr: "Açık kaynaklı otonom kişisel yapay zeka asistanı ve daemon CLI.", install: "npm install -g openclaw@latest --allow-scripts=openclaw", launch: "openclaw" },
+      { name: "OpenCode", cat: "Agent CLI", en: "Open-source terminal AI coding assistant supporting local Ollama models.", tr: "Yerel Ollama modellerini destekleyen açık kaynak terminal kodlama asistanı.", install: "npm install -g opencode-ai", launch: "opencode" },
+      { name: "Hermes Agent", cat: "Agent CLI", en: "Nous Research's terminal-first autonomous AI agent.", tr: "Nous Research tarafından geliştirilen terminal odaklı otonom AI ajanı.", install: 'powershell -ExecutionPolicy Bypass -Command "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"', launch: "hermes" },
+      { name: "Hermes Desktop", cat: "Desktop App", en: "Nous Research's native desktop GUI client for Hermes Agent.", tr: "Hermes Agent için yerel masaüstü grafik arayüz istemcisi.", install: "hermes desktop", launch: "hermes desktop" },
+      { name: "Droid", cat: "Agent CLI", en: "Factory AI's terminal software engineering agent CLI.", tr: "Factory AI terminal yazılım mühendisliği ajanı CLI.", install: 'powershell -ExecutionPolicy Bypass -Command "irm https://app.factory.ai/cli/windows | iex"', launch: "droid" },
+      { name: "Pi", cat: "Agent CLI", en: "Minimalist coding agent harness CLI by Earendil Works.", tr: "Earendil Works tarafından geliştirilen minimalist kodlama ajanı CLI.", install: 'powershell -ExecutionPolicy Bypass -Command "irm https://pi.dev/install.ps1 | iex"', launch: "pi" },
+      { name: "Cline", cat: "Agent CLI", en: "Autonomous coding agent CLI for editing, commands, and workflows.", tr: "Düzenleme, komut ve iş akışları için otonom kodlama ajanı CLI.", install: "npm install -g cline", launch: "cline" },
+      { name: "Copilot CLI", cat: "Agent CLI", en: "GitHub Copilot terminal assistant CLI.", tr: "GitHub Copilot terminal asistanı CLI.", install: "npm install -g @github/copilot", launch: "copilot" },
+      { name: "Oh My Pi", cat: "Agent CLI", en: "Batteries-included coding agent fork of Pi.", tr: "Pi kodlama ajanının tam donanımlı çatalı.", install: "npm install -g @oh-my-pi/pi-coding-agent", launch: "omp" },
+      { name: "DeepSeek Harness", cat: "Agent CLI", en: "DeepSeek AI coding harness and local web runner (dsh).", tr: "DeepSeek AI kodlama altyapısı ve yerel web çalıştırıcısı (dsh).", install: "npm install -g @deepseek-ai/dsh", launch: "dsh web" },
+      { name: "Qwen Code", cat: "Agent CLI", en: "Alibaba Qwen open-source agentic coding CLI.", tr: "Alibaba Qwen açık kaynaklı ajantik kodlama CLI aracı.", install: "npm install -g @qwen-code/qwen-code@latest", launch: "qwen" },
+      { name: "Terminal (Normal)", cat: "System", en: "Standard Windows terminal shell (Windows Terminal / PowerShell / CMD).", tr: "Standart Windows Terminal / PowerShell / CMD kabuğu.", install: "wt.exe", launch: "wt.exe" }
+    ];
+
+    const FAQS = [
+      { q_en: "Ollama was not found during setup.bat", q_tr: "setup.bat sırasında 'Ollama bulunamadı' hatası alıyorum", a_en: "Ollamaps never modifies your system PATH or silently installs Ollama. Download it from https://ollama.com/download and re-run setup.bat.", a_tr: "Ollamaps sistem PATH'ini değiştirmez veya sessiz kurulum yapmaz. https://ollama.com/download adresinden kurup setup.bat dosyasını tekrar çalıştırın." },
+      { q_en: "How does Ollamaps avoid CUDA OOM on 6 GB VRAM?", q_tr: "6 GB VRAM ile CUDA OOM hatası nasıl önlenir?", a_en: "Video and large image pipelines default to sequential CPU offload, fp16 precision, VAE tiling/slicing, and unloading any active pipeline before loading another.", a_tr: "Video ve büyük görsel pipeline'ları varsayılan olarak sequential CPU offload, fp16, VAE tiling/slicing kullanır ve aynı anda tek pipeline bellekte tutulur." },
+      { q_en: "How do I restore a quarantined model?", q_tr: "Karantinaya alınan bir modeli nasıl geri yüklerim?", a_en: "Run `ollamaps make useful <model>` in terminal. Manifests are safely moved back from ~/.ollamaps/quarantine.", a_tr: "Terminalde `ollamaps make useful <model>` komutunu çalıştırın; manifest ~/.ollamaps/quarantine klasöründen güvenle geri taşınır." }
+    ];
+
+    let lang = "en";
+    let activeTab = "chat";
+    let activeSub = "overview";
+    let studioMode = "image";
+    let activeAppCat = "All";
+    const STORAGE_KEY = "ollamaps_welcome_v3_checks";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast((lang === "en" ? "Copied: " : "Kopyalandı: ") + txt)).catch(() => fallbackCopy(txt));
+      } else fallbackCopy(txt);
+    }
+
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast((lang === "en" ? "Copied: " : "Kopyalandı: ") + txt); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function applyLanguage() {
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById("app-search").placeholder = dict.search_ph;
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      const promptEl = document.getElementById("sim-prompt");
+      if (!promptEl.dataset.dirty) {
+        promptEl.value = lang === "en" ? "rainy night in Istanbul streets with neon reflections" : "yağmurlu bir gece İstanbul sokaklarında neon yansımalar";
+      }
+      renderHeader();
+      renderChecklist();
+      renderHardware();
+      renderApps();
+      renderFAQs();
+    }
+
+    function renderHeader() {
+      const seg = document.getElementById("header-segmented");
+      seg.classList.toggle("hidden", activeTab !== "chat");
+      const titles = {
+        en: { chat: "Chat — Welcome Guide", apps: "Apps & CLI SDKs", video: "Video Studio & VRAM Advisor", settings: "Settings, CLI & Safety" },
+        tr: { chat: "Sohbet — Karşılama Kılavuzu", apps: "Uygulamalar & CLI SDK", video: "Video Stüdyo & VRAM Danışmanı", settings: "Ayarlar, CLI & Güvenlik" }
+      };
+      document.getElementById("header-title").textContent = titles[lang][activeTab];
+    }
+
+    function switchView(tab, sub) {
+      activeTab = tab;
+      if (sub) activeSub = sub;
+      else if (tab === "chat" && !["overview", "simulator"].includes(activeSub)) activeSub = "overview";
+
+      document.querySelectorAll(".nav-item[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".history-item").forEach(b => {
+        const match = b.dataset.tab === tab && (!b.dataset.sub || tab !== "chat" || b.dataset.sub === activeSub);
+        b.classList.toggle("active", match);
+      });
+      document.querySelectorAll("#header-segmented .segmented-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === activeSub));
+
+      ["overview", "simulator", "video", "settings", "apps"].forEach(v => {
+        document.getElementById("view-" + v).classList.add("hidden");
+      });
+      if (tab === "chat") document.getElementById("view-" + activeSub).classList.remove("hidden");
+      else document.getElementById("view-" + tab).classList.remove("hidden");
+
+      renderHeader();
+    }
+
+    function loadChecks() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { return {}; } }
+    function saveChecks(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {} }
+
+    function renderChecklist() {
+      const st = loadChecks();
+      const wrap = document.getElementById("checklist-items");
+      wrap.innerHTML = CHECKLIST.map(c => {
+        const done = !!st[c.id];
+        return `
+          <label class="setting-row" style="cursor:pointer;">
+            <div class="setting-meta">
+              <input type="checkbox" data-cid="${c.id}" ${done ? "checked" : ""} style="margin-top:3px; width:15px; height:15px;" />
+              <div>
+                <div class="setting-title" style="${done ? "text-decoration:line-through; opacity:0.65;" : ""}">${lang === "en" ? c.en : c.tr}</div>
+                <div class="setting-desc">${lang === "en" ? c.d_en : c.d_tr}</div>
+              </div>
+            </div>
+            <span class="badge ${done ? "success" : ""}">${done ? (lang === "en" ? "Done" : "Tamam") : (lang === "en" ? "Pending" : "Bekliyor")}</span>
+          </label>`;
+      }).join("");
+
+      const pct = Math.round((CHECKLIST.filter(c => st[c.id]).length / CHECKLIST.length) * 100);
+      document.getElementById("checklist-bar").style.width = pct + "%";
+      document.getElementById("checklist-pct").textContent = pct + "%";
+
+      wrap.querySelectorAll("input[data-cid]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const s = loadChecks(); s[cb.dataset.cid] = cb.checked; saveChecks(s); renderChecklist();
+        });
+      });
+    }
+
+    function updateStudio() {
+      document.querySelectorAll("[data-studio]").forEach(b => b.classList.toggle("active", b.dataset.studio === studioMode));
+      if (studioMode === "image") {
+        document.getElementById("sim-model-badge").textContent = "stabilityai/sdxl-turbo";
+        document.getElementById("sim-res").textContent = "512x512";
+        document.getElementById("sim-steps").textContent = "4";
+        document.getElementById("sim-offload").textContent = "model";
+        document.getElementById("sim-prec").textContent = "fp16 + VAE Tiling";
+        document.getElementById("sim-cli-cmd").textContent = "ollamaps run stabilityai/sdxl-turbo --advanced";
+      } else {
+        document.getElementById("sim-model-badge").textContent = "Wan-AI/Wan2.1-T2V-1.3B-Diffusers";
+        document.getElementById("sim-res").textContent = "480x272 (25f / 16fps)";
+        document.getElementById("sim-steps").textContent = "15";
+        document.getElementById("sim-offload").textContent = "sequential";
+        document.getElementById("sim-prec").textContent = "fp16 + Tiling + Slicing";
+        document.getElementById("sim-cli-cmd").textContent = "ollamaps --gui  # Video Studio";
+      }
+    }
+
+    function renderHardware() {
+      const vram = parseInt(document.getElementById("hw-vram").value, 10);
+      const ram = parseInt(document.getElementById("hw-ram").value, 10);
+      const disk = parseInt(document.getElementById("hw-disk").value, 10);
+      document.getElementById("hw-vram-val").textContent = vram + " GB";
+      document.getElementById("hw-ram-val").textContent = ram + " GB";
+      document.getElementById("hw-disk-val").textContent = disk + " GB";
+
+      let offload = "sequential", ob = "warning", od_en = "Mandatory safe mode for <=6 GB VRAM. Layers stream to GPU sequentially.", od_tr = "6 GB ve altı VRAM için zorunlu güvenli mod. Katmanlar GPU'ya sırayla taşınır.";
+      if (vram >= 12) { offload = "none / model"; ob = "success"; od_en = "Sufficient VRAM for full GPU or fast model offload."; od_tr = "Tam GPU veya hızlı model offload için yeterli VRAM."; }
+      else if (vram >= 8) { offload = "model"; ob = "success"; od_en = "Ideal for SDXL Turbo; keep VAE tiling enabled for video.", od_tr = "SDXL Turbo için ideal; video için VAE tiling açık tutulmalıdır."; }
+
+      const db = disk < 15 ? "danger" : (disk < 25 ? "warning" : "success");
+      const dd_en = disk < 15 ? "Critical free space. Avoid 10-24 GB HF video/FLUX downloads." : (disk < 25 ? "Limited space (~17 GB). StorageManager prompts confirmation for >=1 GB downloads." : "Ample disk space for multiple Ollama and HF models.");
+      const dd_tr = disk < 15 ? "Kritik disk alanı. 10-24 GB boyutlu video/FLUX modellerinden kaçının." : (disk < 25 ? "Sınırlı alan (~17 GB). StorageManager 1 GB+ indirmelerde onay ister." : "Birden fazla Ollama ve HF modeli için yeterli alan.");
+
+      document.getElementById("hw-report").innerHTML = `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12.5px; font-weight:600;">CPU Offload</span>
+            <span class="badge ${ob}">${offload}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">${lang === "en" ? od_en : od_tr}</div>
+        </div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12.5px; font-weight:600;">${lang === "en" ? "Disk Safety" : "Depolama Güvenliği"} (${disk} GB)</span>
+            <span class="badge ${db}">${disk < 15 ? (lang === "en" ? "Critical" : "Kritik") : disk < 25 ? (lang === "en" ? "Caution" : "Dikkat") : (lang === "en" ? "OK" : "Uygun")}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">${lang === "en" ? dd_en : dd_tr}</div>
+        </div>`;
+    }
+
+    function updateCLI() {
+      const a = document.getElementById("cli-action").value;
+      const pw = document.getElementById("cli-param-wrap");
+      const aw = document.getElementById("cli-adv-wrap");
+      const val = document.getElementById("cli-param").value.trim() || "qwen2.5:1.5b";
+      const adv = document.getElementById("cli-adv").checked;
+      pw.classList.toggle("hidden", ["gui", "list", "sdk"].includes(a));
+      aw.classList.toggle("hidden", a !== "image");
+      let cmd = "ollamaps --gui";
+      if (a === "chat") cmd = `ollamaps run ${val}`;
+      else if (a === "image") cmd = `ollamaps run ${val === "qwen2.5:1.5b" ? "stabilityai/sdxl-turbo" : val}${adv ? " --advanced" : ""}`;
+      else if (a === "hf") cmd = `ollamaps hf ${val === "qwen2.5:1.5b" ? "bartowski/Llama-3.2-1B-Instruct-GGUF" : val}`;
+      else if (a === "instruct") cmd = `ollamaps instruct ${val}`;
+      else if (a === "useless") cmd = `ollamaps make useless ${val}`;
+      else if (a === "useful") cmd = `ollamaps make useful ${val}`;
+      else if (a === "list") cmd = "ollamaps list";
+      else if (a === "sdk") cmd = "ollamaps sdk";
+      document.getElementById("cli-output").textContent = cmd;
+    }
+
+    function renderApps() {
+      const q = document.getElementById("app-search").value.toLowerCase().trim();
+      const list = APPS.filter(a => (activeAppCat === "All" || a.cat === activeAppCat) && (a.name.toLowerCase().includes(q) || a[lang].toLowerCase().includes(q)));
+      const grid = document.getElementById("apps-grid");
+      grid.innerHTML = list.map(a => `
+        <div class="app-card">
+          <div class="app-card-top">
+            <div class="app-identity">
+              <div class="app-icon-box"><i data-lucide="terminal" width="15" height="15"></i></div>
+              <div class="app-name">${a.name}</div>
+            </div>
+            <span class="badge">${a.cat}</span>
+          </div>
+          <p class="app-desc">${a[lang]}</p>
+          <div class="app-actions">
+            <code class="mono" style="font-size:11px; color:var(--text-muted);">${a.launch}</code>
+            <button class="btn btn-sm copy-app" data-cmd="${a.install}">${lang === "en" ? "Copy Install" : "Kurulumu Kopyala"}</button>
+          </div>
+        </div>
+      `).join("") || `<div style="font-size:12.5px; color:var(--text-muted);">${lang === "en" ? "No matching apps." : "Eşleşen uygulama yok."}</div>`;
+      grid.querySelectorAll(".copy-app").forEach(b => b.addEventListener("click", () => copyText(b.dataset.cmd)));
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderFAQs() {
+      document.getElementById("faq-list").innerHTML = FAQS.map(f => `
+        <div class="card" style="padding:12px 14px;">
+          <button class="faq-btn" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:none; border:none; padding:0; text-align:left; font-size:13px; font-weight:600;">
+            <span>${lang === "en" ? f.q_en : f.q_tr}</span>
+            <i data-lucide="chevron-down" width="15" height="15"></i>
+          </button>
+          <div class="hidden" style="margin-top:8px; font-size:12.5px; color:var(--text-secondary);">${lang === "en" ? f.a_en : f.a_tr}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll(".faq-btn").forEach(b => b.addEventListener("click", () => b.nextElementSibling.classList.toggle("hidden")));
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("sidebar-toggle").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("collapsed"));
+      document.getElementById("mobile-open-sidebar").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("collapsed"));
+      document.querySelectorAll(".nav-item[data-tab]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.tab)));
+      document.querySelectorAll(".history-item").forEach(b => b.addEventListener("click", () => switchView(b.dataset.tab, b.dataset.sub)));
+      document.querySelectorAll("#header-segmented .segmented-btn").forEach(b => b.addEventListener("click", () => switchView("chat", b.dataset.sub)));
+      document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; applyLanguage(); }));
+      document.querySelectorAll(".copy-btn").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy)));
+      document.getElementById("reset-checklist").addEventListener("click", () => { saveChecks({}); renderChecklist(); });
+
+      document.getElementById("sim-prompt").addEventListener("input", e => { e.target.dataset.dirty = "1"; });
+      document.querySelectorAll("[data-studio]").forEach(b => b.addEventListener("click", () => { studioMode = b.dataset.studio; updateStudio(); }));
+      document.querySelectorAll(".sim-preset").forEach(b => b.addEventListener("click", () => {
+        const el = document.getElementById("sim-prompt");
+        el.value = lang === "en" ? b.dataset.preset : b.dataset.presetTr;
+        el.dataset.dirty = "1";
+        document.getElementById("sim-enhanced-box").classList.add("hidden");
+      }));
+      document.getElementById("sim-enhance-btn").addEventListener("click", () => {
+        const raw = document.getElementById("sim-prompt").value.trim() || "minimalist scene";
+        const suffix = studioMode === "image"
+          ? "cinematic lighting, 35mm lens, crisp architectural detail, volumetric atmosphere, photorealistic"
+          : "smooth camera dolly motion, 16fps temporal consistency, natural motion blur, high dynamic range";
+        document.getElementById("sim-enhanced-text").textContent = `${raw}, ${suffix}`;
+        document.getElementById("sim-enhanced-box").classList.remove("hidden");
+      });
+      document.getElementById("sim-copy-cmd").addEventListener("click", () => copyText(document.getElementById("sim-cli-cmd").textContent));
+
+      ["hw-vram", "hw-ram", "hw-disk"].forEach(id => document.getElementById(id).addEventListener("input", renderHardware));
+      document.getElementById("cli-action").addEventListener("change", updateCLI);
+      document.getElementById("cli-param").addEventListener("input", updateCLI);
+      document.getElementById("cli-adv").addEventListener("change", updateCLI);
+      document.getElementById("cli-copy-btn").addEventListener("click", () => copyText(document.getElementById("cli-output").textContent));
+
+      document.querySelectorAll("#app-filters .segmented-btn").forEach(b => b.addEventListener("click", () => {
+        activeAppCat = b.dataset.cat;
+        document.querySelectorAll("#app-filters .segmented-btn").forEach(x => x.classList.toggle("active", x.dataset.cat === activeAppCat));
+        renderApps();
+      }));
+      document.getElementById("app-search").addEventListener("input", renderApps);
+
+      applyLanguage();
+      updateStudio();
+      updateCLI();
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

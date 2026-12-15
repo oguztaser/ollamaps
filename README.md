@@ -1,4 +1,5 @@
 # Ollamaps
+## Not built for popularity. Built because it needed to exist.
 
 Local AI Desktop Platform & CLI built around **Ollama**, **Hugging Face**, and **Diffusers** for chat, image, video, and 3D model generation.
 
